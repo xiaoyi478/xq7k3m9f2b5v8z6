@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一封小心意 💌</title>
+
+<!-- 字体：优先加载 Google Fonts，网络不佳时回退到圆体 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #14110e;        /* 深炭黑 */
+    --gold: #e6ca96;      /* 香槟金 */
+    --gold-bright: #f0d9a8; /* 亮香槟金 */
+    --gold-deep: #c6a15b;  /* 暗金 */
+    --gold-dim: #96783c;   /* 深金 */
+    --cream: #f2e9db;      /* 暖米白 */
+    --muted: #b8a888;      /* 暗金灰 */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    color: var(--cream);
+    font-family: 'Quicksand', 'YouYuan', 'Yuanti SC', 'PingFang SC', sans-serif;
+    background:
+      radial-gradient(circle at 14% 16%, rgba(198,161,91,.20) 0%, rgba(198,161,91,0) 46%),
+      radial-gradient(circle at 86% 18%, rgba(230,202,150,.15) 0%, rgba(230,202,150,0) 42%),
+      radial-gradient(circle at 82% 86%, rgba(150,120,70,.18) 0%, rgba(150,120,70,0) 46%),
+      radial-gradient(circle at 10% 82%, rgba(198,161,91,.13) 0%, rgba(198,161,91,0) 42%),
+      linear-gradient(180deg, #1a1612 0%, #0e0c0a 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  /* ---------- 封面层：先看 GIF，点击后展开 ---------- */
+  #coverScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 24px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .55s ease;
+  }
+  #coverScreen.hide { opacity: 0; pointer-events: none; }
+  .cover-img {
+    width: min(520px, 92vw);
+    border-radius: 14px;
+    border: 1px solid rgba(198, 161, 91, .35);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+    transition: transform .25s ease;
+  }
+  #coverScreen:hover .cover-img { transform: scale(1.02); }
+  .cover-hint {
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: .3em;
+    animation: goldPulse 2.4s ease-in-out infinite;
+  }
+
+  /* ---------- 卡片 ---------- */
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 470px;
+    padding: 40px 34px 36px;
+    text-align: center;
+    background: rgba(24, 20, 15, .92);
+    border: 1.5px solid rgba(198, 161, 91, .45);
+    border-radius: 30px;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, .55), 0 0 0 1px rgba(198, 161, 91, .12);
+    animation: pop .8s cubic-bezier(.34, 1.56, .64, 1) both;
+  }
+  @keyframes pop {
+    from { transform: scale(.88) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  /* ---------- 狐狸和兔子 ---------- */
+  .mascots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 36px;
+    line-height: 1;
+  }
+  .mascot { display: inline-block; animation: bounce 2.2s ease-in-out infinite; }
+  .mascot.bunny { animation-delay: .55s; }
+  .mascot-heart { font-size: 30px; animation: beat 1.3s ease-in-out infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-9px); }
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.22); }
+  }
+
+  .eyebrow {
+    margin-top: 16px;
+    font-size: 14px;
+    letter-spacing: .14em;
+    color: var(--muted);
+  }
+
+  .name {
+    margin: 14px 0 6px;
+    font-family: 'Fredoka', 'YouYuan', 'Yuanti SC', sans-serif;
+    font-weight: 700;
+    font-size: clamp(28px, 8vw, 34px);
+    color: var(--gold);
+    line-height: 1.1;
+    letter-spacing: .08em;
+  }
+
+  .quote {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin: 12px 0 22px;
+  }
+  .quote .who {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--gold-dim);
+  }
+  .quote .qsep {
+    display: block;
+    margin: 12px 0;
+    color: var(--gold-deep);
+    font-size: 13px;
+  }
+
+  .words {
+    font-size: 16px;
+    line-height: 2.0;
+    color: var(--cream);
+    letter-spacing: .05em;
+  }
+  .words p + p { margin-top: 8px; }
+  .words .ask { margin-top: 16px; }
+  .words .hl { color: var(--gold); }
+  .hl.pulse {
+    font-size: 1.06em;
+    animation: goldPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes goldPulse {
+    0%, 100% { text-shadow: 0 0 6px rgba(230, 202, 150, .25); }
+    50%      { text-shadow: 0 0 20px rgba(230, 202, 150, .65); }
+  }
+  .info-col .place-hl {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    animation: goldPulse 3s ease-in-out infinite;
+  }
+
+  .info {
+    display: flex;
+    align-items: stretch;
+    margin: 22px 0 26px;
+    padding: 16px 0;
+    border-top: 1px solid #33291a;
+    border-bottom: 1px solid #33291a;
+  }
+  .info-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 0 2px;
+  }
+  .info-col + .info-col { border-left: 1px solid #33291a; }
+  .info-col .label { font-size: 11px; letter-spacing: .22em; color: var(--muted); }
+  .info-col .value { font-size: 14px; font-weight: 600; letter-spacing: .1em; color: var(--gold); white-space: nowrap; }
+  .info-col .sub { font-size: 11px; letter-spacing: .05em; color: var(--muted); white-space: nowrap; }
+
+  .btn {
+    font-family: 'Fredoka', 'YouYuan', 'Yuanti SC', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: .08em;
+    color: var(--gold);
+    background: none;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: text-shadow .18s ease;
+    animation: wobble 2.6s ease-in-out infinite;
+  }
+  .btn:hover { text-shadow: 0 0 14px rgba(230, 202, 150, .55); }
+  .btn:active { transform: scale(.98); }
+  .btn.done { animation: none; cursor: default; }
+  @keyframes wobble {
+    0%, 100% { transform: rotate(0); }
+    25%      { transform: rotate(-1.6deg); }
+    75%      { transform: rotate(1.6deg); }
+  }
+
+  .sign {
+    margin-top: 34px;
+    font-family: 'Caveat', 'YouYuan', 'Yuanti SC', cursive;
+    font-size: 32px;
+    color: var(--gold);
+  }
+  .sign-note {
+    margin-top: 26px;
+    font-size: 13px;
+    letter-spacing: .2em;
+    color: var(--muted);
+  }
+
+  /* ---------- 飘落的金色粒子 ---------- */
+  .sparkle {
+    position: fixed;
+    top: -24px;
+    pointer-events: none;
+    opacity: 0;
+    animation: sparkleFall linear infinite;
+    z-index: 3;
+  }
+  @keyframes sparkleFall {
+    0%   { transform: translateY(-24px) rotate(0); opacity: 0; }
+    10%  { opacity: .9; }
+    100% { transform: translateY(112vh) rotate(340deg) translateX(var(--sway)); opacity: 0; }
+  }
+
+  /* ---------- 点击按钮后迸出的爱心 ---------- */
+  .heart {
+    position: fixed;
+    z-index: 4;
+    pointer-events: none;
+    animation: floatUp 1.6s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) scale(.5) rotate(0); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translateY(-150px) scale(1.3) rotate(12deg); opacity: 0; }
+  }
+
+  @media (max-width: 420px) {
+    .card { padding: 34px 22px 30px; }
+    .mascots { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 封面层：点击展开邀请 -->
+  <div id="coverScreen">
+    <img class="cover-img" src="cover.gif" alt="一封小心意">
+    <p class="cover-hint">✨ 点任意地方，打开它 ✨</p>
+  </div>
+
+  <div id="reveal" style="display:none;">
+
+  <main class="card">
+    <div class="mascots">
+      <span class="mascot">🦊</span>
+      <span class="mascot-heart">💛</span>
+      <span class="mascot bunny">🐰</span>
+    </div>
+
+    <div class="eyebrow">一封偷偷寄给你的小卡片</div>
+    <h1 class="name" id="invited">想见你</h1>
+
+    <div class="quote">
+      “You know you love me.”
+      <span class="who">— Nick Wilde · Zootopia</span>
+    </div>
+
+    <div class="words">
+      <p id="line1"><span class="hl">报告狐狸：</span>有只兔子想你想得不行啦，<br>不是一两天，<span class="hl">是天天都在想</span>。🐰</p>
+      <p id="line2">于是这只兔子拖着行李箱🧳，<br>一路蹦到了你的城市。</p>
+      <p id="line3" class="ask"><span class="hl pulse">兔子都到啦，狐狸出来见一面嘛？</span></p>
+    </div>
+
+    <div class="info">
+      <div class="info-col">
+        <div class="label">📅 日期</div>
+        <div class="value" id="date">8.14 – 8.16</div>
+        <div class="sub" id="dateSub">本周五 — 周日</div>
+      </div>
+      <div class="info-col">
+        <div class="label">⏰ 时间</div>
+        <div class="value" id="time">你挑时间</div>
+        <div class="sub" id="timeSub">我随叫随到</div>
+      </div>
+      <div class="info-col">
+        <div class="label">📍 地点</div>
+        <div class="value" id="place">杭州余杭</div>
+        <div class="sub place-hl" id="placeSub">全季酒店（西溪园区店）</div>
+      </div>
+    </div>
+
+    <button class="btn" id="acceptBtn">💛 等你，不着急</button>
+
+    <div class="sign-note">你是我藏不住的想念</div>
+  </main>
+  </div>
+
+<script>
+  /* ============================================================
+     想改内容，只改下面 CONFIG 里的文字即可，保存刷新就能看到。
+     ============================================================ */
+  const CONFIG = {
+    invited: "想见你",                             // 大标题（情话）
+    line1:   "<span class='hl'>报告狐狸：</span>有只兔子想你想得不行啦，<br>不是一两天，<span class='hl'>是天天都在想</span>。🐰", // 第一句
+    line2:   "于是这只兔子拖着行李箱🧳，<br>一路蹦到了你的城市。", // 第二句
+    line3:   "<span class='hl pulse'>兔子都到啦，狐狸出来见一面嘛？</span>", // 第三句（发光提问）
+    date:    "8.14 – 8.16",                     // 日期（主行）
+    dateSub: "本周五 — 周日",                     // 日期（注）
+    time:    "你挑时间",                          // 时间（主行）
+    timeSub: "我随叫随到",                        // 时间（注）
+    place:   "杭州余杭",                          // 地点（主行）
+    placeSub: "全季酒店（西溪园区店）",            // 地点（注）
+  };
+
+  document.getElementById('invited').textContent = CONFIG.invited;
+  document.getElementById('line1').innerHTML     = CONFIG.line1;
+  document.getElementById('line2').innerHTML     = CONFIG.line2;
+  document.getElementById('line3').innerHTML     = CONFIG.line3;
+  document.getElementById('date').textContent    = CONFIG.date;
+  document.getElementById('dateSub').textContent = CONFIG.dateSub;
+  document.getElementById('time').textContent    = CONFIG.time;
+  document.getElementById('timeSub').textContent = CONFIG.timeSub;
+  document.getElementById('place').textContent   = CONFIG.place;
+  document.getElementById('placeSub').textContent = CONFIG.placeSub;
+
+  /* ---------- 封面：点击后展开正文 ---------- */
+  const cover = document.getElementById('coverScreen');
+  const reveal = document.getElementById('reveal');
+  cover.addEventListener('click', () => {
+    cover.classList.add('hide');
+    setTimeout(() => {
+      cover.remove();
+      reveal.style.display = 'block';
+    }, 550);
+  });
+
+  /* ---------- 飘落的金色粒子 ---------- */
+  const fx = document.createElement('div');
+  fx.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:3;';
+  document.body.appendChild(fx);
+
+  const glyphs = ['✨', '🌟', '💛', '💫', '⭐', '✨'];
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (13 + Math.random() * 14) + 'px';
+    s.style.setProperty('--sway', (Math.random() * 140 - 70) + 'px');
+    s.style.animationDuration = (8 + Math.random() * 9) + 's';
+    s.style.animationDelay = (-Math.random() * 15) + 's';
+    fx.appendChild(s);
+  }
+
+  /* ---------- 点击按钮后迸出爱心 ---------- */
+  const btn = document.getElementById('acceptBtn');
+  btn.addEventListener('click', () => {
+    if (btn.classList.contains('done')) return;
+    btn.classList.add('done');
+    btn.textContent = '好耶，等你！💛';
+
+    const emojis = ['💛', '🧡', '✨', '🌟', '🐰', '🦊'];
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = (btn.getBoundingClientRect().left + btn.offsetWidth / 2 - 12 + (Math.random() * 90 - 45)) + 'px';
+        h.style.top  = btn.getBoundingClientRect().top + 'px';
+        h.style.fontSize = (18 + Math.random() * 16) + 'px';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1700);
+      }, i * 60);
+    }
+  });
+</script>
+</body>
+</html>
